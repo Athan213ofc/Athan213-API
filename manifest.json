@@ -1,0 +1,12 @@
+{
+  "name": "Athan213-API",
+  "author": "Athan213",
+  "version": "0.9.9",
+  "minecraft": {
+    "min_version": "1.21.100"
+  },
+  "script_api": {
+    "package": "@minecraft/server",
+    "version": "2.1.0"
+  }
+}
