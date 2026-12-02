@@ -1,0 +1,10 @@
+{
+  "name": "@minecraft/server",
+  "version": "0.0.0-test-stub",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "description": "Stub mínimo de @minecraft/server para testes de contrato da Athan213-API fora do runtime Bedrock. Não é o pacote real."
+}
