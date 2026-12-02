@@ -54,53 +54,25 @@ em [`docs/API.md`](docs/API.md).
 Athan213-API/
 ├── .gitignore
 ├── LICENSE.md
-├── index.js                    # ponto de entrada único — importe daqui (só namespaces + configure)
-├── config.js                   # configure() + valores padrão
+├── index.js
+├── config.js
 ├── manifest.json
-├── package.json                 # só pra rodar os testes (node --test)
+├── package.json
 ├── README.md
 ├── CHANGELOG.md
 ├── src/
 │   ├── core/
-│   │   ├── validate.js          # validador de argumento compartilhado
-│   │   ├── logger.js            # log centralizado
-│   │   └── conditions.js        # condições compostas + matchers de item
 │   ├── scheduling/
-│   │   ├── timers.js            # debounce/cooldown por tick + TPS
-│   │   └── taskQueue.js         # fila de tarefas espalhadas por tick
 │   ├── player/
-│   │   ├── identity.js          # UID persistente de jogador (plug-and-play)
-│   │   └── inventory.js         # cache de inventário por slot (plug-and-play)
 │   ├── items/
-│   │   ├── items.js             # ItemStack: existência, nome, tags, lore
-│   │   └── durability.js        # dano de durabilidade
 │   ├── world/
-│   │   ├── blocks.js            # dimensão, transformação e inspeção de bloco
-│   │   └── oreDrop.js           # sistema de drop de minério
 │   ├── integration/
-│   │   └── bridge.js            # comunicação entre addons via scriptEvent
 │   └── registries/
-│       ├── registries.js        # motor único de registries (CRUD, namespace, duplicata)
-│       ├── runtime.js           # auxiliar interno (retry no próximo tick)
-│       └── kinds/               # um arquivo por tipo de registry (+ index.js com a lista)
-│           ├── events.js        # eventos nativos (before/after, world/system)
-│           ├── loops.js         # loops por tick (world/player)
-│           ├── components.js    # componentes customizados (block/item)
-│           └── player.js        # ciclo de vida do jogador (join/leave)
 ├── examples/
-│   ├── main.example.js
-│   ├── breakBlock.example.js
-│   ├── inventory.example.js
-│   ├── oreRegistry.example.js
-│   ├── oreSync.producer.example.js
-│   ├── oreSync.consumer.example.js
-│   ├── bridge.example.js
-│   └── registries.example.js
 ├── tests/
-│   └── *.test.js                # testes de contrato (node --test tests/*.test.js)
 └── docs/
-    ├── API.md                   # referência completa (com índice de navegação)
-    └── SPEC.md                  # decisões de design / sentinelas deliberados
+    ├── API.md
+    └── SPEC.md
 ```
 
 [↑ Voltar ao índice](#índice-de-navegação)
@@ -140,19 +112,16 @@ import { configure, OreDrop, Bridge, Registries } from "./Athan213-API/index.js"
 
 configure({ addonName: "MoreOres", namespace: "moreores", taskQueue: { perTick: 9 } });
 
-// Registro de um drop de minério + publicação para outros addons:
 OreDrop.System.register("moreores:ruby_ore", {
   item: "moreores:raw_ruby",
   quantity: [1, 3]
 });
 Bridge.Sync.publish("moreores:ore_registry", () => OreDrop.System.all());
 
-// Loop por tick, por jogador (id completo: "moreores:regen"):
 Registries.of("loop", "player").register("regen", ({ player, timer }) => {
   if (timer.tryConsume("regen", 100)) { /* ... */ }
 });
 
-// Cache por jogador, limpo quando a sessão termina:
 const cache = new Map();
 Registries.of("player", "join").register("cache", ({ player, playerId }) => cache.set(playerId, {}));
 Registries.of("player", "leave").register("cache", ({ playerId }) => cache.delete(playerId));
@@ -173,7 +142,7 @@ do Bedrock, com um stub de `@minecraft/server` em
 `package.json`). O stub não simula comportamento de jogo: só permite
 importar os módulos sob Node puro. Não há testes dentro do Minecraft.
 
-```
+```sh
 npm install --no-save
 npm test
 ```
@@ -184,14 +153,10 @@ npm test
 
 ## Onde ler mais
 
-- [`docs/API.md`](docs/API.md) — referência completa de cada função, com
-  índice por módulo e exemplos.
-- [`docs/SPEC.md`](docs/SPEC.md) — decisões de design, sentinelas e limites
-  técnicos conhecidos de cada módulo.
+- [`docs/API.md`](docs/API.md) — referência completa de cada função.
+- [`docs/SPEC.md`](docs/SPEC.md) — decisões de design e limites técnicos.
 - [`CHANGELOG.md`](CHANGELOG.md) — histórico de versões.
 - [`LICENSE.md`](LICENSE.md) — licença proprietária e condições de autorização.
-- `examples/` — fluxos compostos (quebra de bloco com drop + durabilidade,
-  inventário, registro de minérios entre addons, canais do `Bridge`,
-  `Registries`).
+- `examples/` — fluxos compostos e exemplos de integração.
 
 [↑ Voltar ao índice](#índice-de-navegação)
